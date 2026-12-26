@@ -1,6 +1,6 @@
 # MiP-Lore playback settings.
 # delay is measured in ticks (20 ticks = 1 second).
-# Each script is sent only to the player who starts it.
+# Script playback is broadcast to all online players.
 
 scripts:
   mayor:
