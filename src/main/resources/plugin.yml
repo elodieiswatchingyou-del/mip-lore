@@ -1,0 +1,20 @@
+name: MiP-Lore
+version: 1.0.0
+main: com.enigma.miplore.MiPLorePlugin
+api-version: '1.21'
+description: Lore documents and dialogue playback for the MiP map.
+author: Enigma
+
+commands:
+  mipplay:
+    description: Play MiP lore dialogues and archived documents.
+    usage: /mipplay <mayor|paradise|stop|reload>
+    permission: miplore.use
+
+permissions:
+  miplore.use:
+    description: Allows playing MiP lore content.
+    default: true
+  miplore.admin:
+    description: Allows reloading MiP lore configuration.
+    default: op
