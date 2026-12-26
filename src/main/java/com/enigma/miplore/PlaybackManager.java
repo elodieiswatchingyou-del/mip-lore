@@ -56,9 +56,11 @@ public final class PlaybackManager {
                 Map<?, ?> entry = entries.get(index++);
                 sendEntry(entry);
                 Object delayValue = entry.get("delay");
-                waitTicks = delayValue instanceof Number number
+                int configuredDelay = delayValue instanceof Number number
                         ? Math.max(0, number.intValue())
                         : 40;
+                // Add a short pause between dialogue turns so each speaker has room to breathe.
+                waitTicks = configuredDelay + ("dialogue".equals(stringValue(entry.get("type"), "body")) ? 20 : 0);
             }
         };
 
