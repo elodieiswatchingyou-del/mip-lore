@@ -9,7 +9,7 @@ Paper plugin for Minecraft 1.21.1 / Java 21. Plays in-game dialogue and archived
 - `/mipplay stop` — stop the current playback.
 - `/mipplay reload` — reload `config.yml` (requires `miplore.admin`, default: OP).
 
-Playback is sent only to the player who starts the command.
+Playback is visible to all players in the same world within `broadcast-distance` blocks of the player who starts it (default: 100). The audience is checked for every line, so players entering or leaving the area during playback are handled automatically.
 
 ## Editing playback
 
