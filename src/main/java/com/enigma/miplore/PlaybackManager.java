@@ -5,7 +5,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -120,21 +119,10 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
-        if (playbackSource == null || !playbackSource.isOnline()) {
-            return;
-        }
-
-        // Send each lore line to every online player in the same world
-        // within 100 blocks of the player who started playback.
-        double rangeSquared = 100.0 * 100.0;
-        var origin = playbackSource.getLocation();
-
+        // Broadcast every lore line to all online players on the server,
+        // regardless of their world or distance from the playback source.
         for (Player online : Bukkit.getOnlinePlayers()) {
-            if (origin.getWorld() != null
-                    && origin.getWorld().equals(online.getWorld())
-                    && origin.distanceSquared(online.getLocation()) <= rangeSquared) {
-                online.sendMessage(message);
-            }
+            online.sendMessage(message);
         }
     }
 }
