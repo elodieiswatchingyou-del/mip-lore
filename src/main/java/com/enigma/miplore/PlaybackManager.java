@@ -120,11 +120,21 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
-        // Lore playback is intentionally server-wide: every online player
-        // receives every line, regardless of world or distance from the
-        // player who started playback.
+        if (playbackSource == null || !playbackSource.isOnline()) {
+            return;
+        }
+
+        // Send each lore line to every online player in the same world
+        // within 100 blocks of the player who started playback.
+        double rangeSquared = 100.0 * 100.0;
+        var origin = playbackSource.getLocation();
+
         for (Player online : Bukkit.getOnlinePlayers()) {
-            online.sendMessage(message);
+            if (origin.getWorld() != null
+                    && origin.getWorld().equals(online.getWorld())
+                    && origin.distanceSquared(online.getLocation()) <= rangeSquared) {
+                online.sendMessage(message);
+            }
         }
     }
 }
