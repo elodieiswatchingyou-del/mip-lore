@@ -123,7 +123,11 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
-        if (playbackSource != null && playbackSource.isOnline()) {
+        if (playbackSource != null) {
+            if (!playbackSource.isOnline()) {
+                return;
+            }
+
             Plugin chatLimit = Bukkit.getPluginManager().getPlugin("MiP-ChatLimit");
             if (chatLimit != null && chatLimit.isEnabled()) {
                 try {
@@ -132,21 +136,21 @@ public final class PlaybackManager {
                     return;
                 } catch (ReflectiveOperationException exception) {
                     plugin.getLogger().warning("Could not use MiP-ChatLimit integration; applying the default 100-block range.");
-                    var origin = playbackSource.getLocation();
-                    for (Player online : Bukkit.getOnlinePlayers()) {
-                        if (origin.getWorld() != null
-                                && origin.getWorld().equals(online.getWorld())
-                                && origin.distanceSquared(online.getLocation()) <= 10000.0) {
-                            online.sendMessage(message);
-                        }
-                    }
-                    return;
                 }
             }
+
+            var origin = playbackSource.getLocation();
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (origin.getWorld() != null
+                        && origin.getWorld().equals(online.getWorld())
+                        && origin.distanceSquared(online.getLocation()) <= 10000.0) {
+                    online.sendMessage(message);
+                }
+            }
+            return;
         }
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.sendMessage(message);
         }
-    }
-}
+    }}
