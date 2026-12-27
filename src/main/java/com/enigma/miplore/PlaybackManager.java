@@ -7,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-import java.lang.reflect.Method;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -121,35 +120,22 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
-        if (playbackSource != null) {
-            if (!playbackSource.isOnline()) {
-                return;
-            }
-
-            Plugin chatLimit = Bukkit.getPluginManager().getPlugin("MiP-ChatLimit");
-            if (chatLimit != null && chatLimit.isEnabled()) {
-                try {
-                    Method method = chatLimit.getClass().getMethod("broadcastNear", Player.class, Component.class);
-                    method.invoke(chatLimit, playbackSource, message);
-                    return;
-                } catch (ReflectiveOperationException exception) {
-                    plugin.getLogger().warning("Could not use MiP-ChatLimit integration; applying the default 100-block range.");
-                }
-            }
-
-            var origin = playbackSource.getLocation();
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (origin.getWorld() != null
-                        && origin.getWorld().equals(online.getWorld())
-                        && origin.distanceSquared(online.getLocation()) <= 10000.0) {
-                    online.sendMessage(message);
-                }
-            }
+        if (playbackSource == null || !playbackSource.isOnline()) {
             return;
         }
 
+        // Do not delegate to MiP-ChatLimit: lore playback has its own explicit
+        // audience check so every nearby player receives every line.
+        double range = Math.max(0.0, plugin.getConfig().getDouble("broadcast-distance", 100.0));
+        double rangeSquared = range * range;
+        var origin = playbackSource.getLocation();
+
         for (Player online : Bukkit.getOnlinePlayers()) {
-            online.sendMessage(message);
+            if (origin.getWorld() != null
+                    && origin.getWorld().equals(online.getWorld())
+                    && origin.distanceSquared(online.getLocation()) <= rangeSquared) {
+                online.sendMessage(message);
+            }
         }
     }
 }
