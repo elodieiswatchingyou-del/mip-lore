@@ -1,4 +1,7 @@
 # MiP-Lore playback settings.
+# Maximum distance in blocks from the player who starts playback.
+# All players in the same world within this range can see the dialogue.
+broadcast-distance: 100
 # delay is measured in ticks (20 ticks = 1 second).
 # Script playback is broadcast to all online players.
 
