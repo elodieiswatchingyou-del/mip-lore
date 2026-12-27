@@ -120,22 +120,11 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
-        if (playbackSource == null || !playbackSource.isOnline()) {
-            return;
-        }
-
-        // Do not delegate to MiP-ChatLimit: lore playback has its own explicit
-        // audience check so every nearby player receives every line.
-        double range = Math.max(0.0, plugin.getConfig().getDouble("broadcast-distance", 100.0));
-        double rangeSquared = range * range;
-        var origin = playbackSource.getLocation();
-
+        // Lore playback is intentionally server-wide: every online player
+        // receives every line, regardless of world or distance from the
+        // player who started playback.
         for (Player online : Bukkit.getOnlinePlayers()) {
-            if (origin.getWorld() != null
-                    && origin.getWorld().equals(online.getWorld())
-                    && origin.distanceSquared(online.getLocation()) <= rangeSquared) {
-                online.sendMessage(message);
-            }
+            online.sendMessage(message);
         }
     }
 }
