@@ -5,6 +5,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+import java.lang.reflect.Method;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -17,6 +20,7 @@ public final class PlaybackManager {
 
     private final MiPLorePlugin plugin;
     private BukkitTask activeTask;
+    private Player playbackSource;
 
     public PlaybackManager(MiPLorePlugin plugin) {
         this.plugin = plugin;
@@ -24,6 +28,7 @@ public final class PlaybackManager {
 
     public void start(Player player, String scriptName) {
         stopAll();
+        playbackSource = player;
 
         List<Map<?, ?>> entries = plugin.getConfig().getMapList("scripts." + scriptName);
         if (entries.isEmpty()) {
@@ -46,9 +51,10 @@ public final class PlaybackManager {
                 }
 
                 if (index >= entries.size()) {
-                    activeTask = null;
                     broadcast(Component.text("—— 播放结束 ——", NamedTextColor.DARK_GRAY)
                             .decorate(TextDecoration.ITALIC));
+                    activeTask = null;
+                    playbackSource = null;
                     cancel();
                     return;
                 }
@@ -71,6 +77,7 @@ public final class PlaybackManager {
         if (activeTask == null) return false;
         activeTask.cancel();
         activeTask = null;
+        playbackSource = null;
         return true;
     }
 
@@ -79,6 +86,7 @@ public final class PlaybackManager {
             activeTask.cancel();
             activeTask = null;
         }
+        playbackSource = null;
     }
 
     private void sendEntry(Map<?, ?> entry) {
@@ -115,6 +123,28 @@ public final class PlaybackManager {
     }
 
     private void broadcast(Component message) {
+        if (playbackSource != null && playbackSource.isOnline()) {
+            Plugin chatLimit = Bukkit.getPluginManager().getPlugin("MiP-ChatLimit");
+            if (chatLimit != null && chatLimit.isEnabled()) {
+                try {
+                    Method method = chatLimit.getClass().getMethod("broadcastNear", Player.class, Component.class);
+                    method.invoke(chatLimit, playbackSource, message);
+                    return;
+                } catch (ReflectiveOperationException exception) {
+                    plugin.getLogger().warning("Could not use MiP-ChatLimit integration; applying the default 100-block range.");
+                    var origin = playbackSource.getLocation();
+                    for (Player online : Bukkit.getOnlinePlayers()) {
+                        if (origin.getWorld() != null
+                                && origin.getWorld().equals(online.getWorld())
+                                && origin.distanceSquared(online.getLocation()) <= 10000.0) {
+                            online.sendMessage(message);
+                        }
+                    }
+                    return;
+                }
+            }
+        }
+
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.sendMessage(message);
         }
