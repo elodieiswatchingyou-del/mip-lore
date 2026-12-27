@@ -11,10 +11,8 @@ import java.lang.reflect.Method;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 public final class PlaybackManager {
 
@@ -153,4 +151,5 @@ public final class PlaybackManager {
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.sendMessage(message);
         }
-    }}
+    }
+}
