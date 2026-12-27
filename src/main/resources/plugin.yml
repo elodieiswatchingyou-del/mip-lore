@@ -4,6 +4,7 @@ main: com.enigma.miplore.MiPLorePlugin
 api-version: '1.21'
 description: Lore documents and dialogue playback for the MiP map.
 author: Enigma
+softdepend: [MiP-ChatLimit]
 
 commands:
   mipplay:
